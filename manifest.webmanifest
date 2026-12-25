@@ -1,0 +1,1 @@
+{"name": "שיט נשרף", "short_name": "שיט נשרף", "lang": "he", "dir": "rtl", "scope": "./", "start_url": "./", "display": "standalone", "background_color": "#f8f5eb", "theme_color": "#4d5434", "icons": [{"src": "./icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}], "id": "./"}
