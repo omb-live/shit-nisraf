@@ -195,7 +195,7 @@ function renderShelf() {
     '<div class="actions">'+button("hero-action","הוספת מתכון","plus","primary")+
     (isDemo ? button("create-book","פתיחת ספר למשפחה","book","secondary") : "")+
     (isDemo && savedBook() ? '<button class="simple" id="resume">חזרה לספר שלי</button>' : '')+'</div></div></section>'+
-    '<section class="dedication"><h2>מתנה מהמטבח של יונינה</h2><p>הקאפקייקס של יונינה — מתכון מתנה בכל ספר חדש.</p></section>'+
+    '<section class="dedication"><h2>מתנה מהמטבח של יונינה</h2><p>הקאפקייקס של יונינה</p></section>'+
     '<section aria-labelledby="shelf-heading"><div class="section-head"><div><h2 id="shelf-heading">'+(isDemo?"ספר חדש":"המתכונים שלנו")+'</h2>'+
     '<p id="count"></p></div><label class="search">'+icon("search")+
     '<input type="search" id="query" placeholder="חיפוש לפי מתכון, מרכיב או שם" aria-label="חיפוש מתכונים"></label></div>'+
