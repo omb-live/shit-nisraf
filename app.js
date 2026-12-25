@@ -107,6 +107,9 @@ function wireForm(form, handler) {
   });
 }
 const submit = label => '<p class="error" role="alert" hidden></p><div class="actions"><button class="btn primary" type="submit">'+label+'</button></div>';
+const welcomeGuide = '<p>לכבוד יום הולדתי ה־50, אני שמחה להעניק לכם ספר מתכונים משלכם, עם מתכון אחד אהוב במיוחד מהמטבח שלי. מכאן, הספר הוא שלכם – מלאו אותו בטעמים, במתכונים ובזיכרונות המשפחתיים שלכם.</p>';
+const usageGuide = '<ol style="line-height:1.8;padding-inline-start:1.5em"><li><strong>פתחו ספר משפחתי:</strong> בחרו שם לספר, שם משתמש לניהול וסיסמה. אפשר להזין אותה סיסמה בשני שדות הסיסמה. שמרו אותה לעצמכם.</li><li><strong>גיבוי מומלץ:</strong> לאחר יצירת הספר היכנסו להגדרות ובחרו שמירת גיבוי ב-Google Drive. התחברו לחשבון Google שלכם. אין חובה להתחבר. הגיבוי ידני, לא סנכרון אוטומטי.</li><li><strong>התקנה בטלפון:</strong> באייפון פתחו ב-Safari, לחצו על שיתוף ואז הוספה למסך הבית. באנדרואיד פתחו ב-Chrome, לחצו על שלוש הנקודות ואז התקנת אפליקציה או הוספה למסך הבית.</li><li><strong>הוספת מתכונים:</strong> לחצו על הוספת מתכון ובחרו הקלדה או צילום. לזיהוי כתב יד או מתכון מאתר אפשר להיעזר בחשבון AI אישי ולהדביק את הטקסט; השירות החיצוני עשוי להיות בתשלום.</li><li><strong>מכשיר נוסף:</strong> פתחו ספר חדש במכשיר השני, היכנסו להגדרות וייבאו גיבוי מאותו חשבון Google, או מקובץ גיבוי שהמשפחה העבירה לכם. הקישור והסיסמה לבדם אינם מעבירים מתכונים בין מכשירים.</li></ol>';
+function openUsageGuide(){modal("איך משתמשים?",usageGuide);}
 function nav() {
   const header = $("#nav");
   if (book) {
@@ -121,11 +124,13 @@ function nav() {
     header.innerHTML = button("my-book","הספר שלי","book","secondary") +
       button("add-demo","הוספת מתכון","plus","primary");
     $("#my-book").onclick = openMyBooks;
-    $("#add-demo").onclick = () => openEditor();
+    $("#add-demo").onclick = () => openBookForm();
   } else {
     header.innerHTML = button("home","לדוגמה","book","secondary",true);
     $("#home").onclick = () => changeBook("");
   }
+  header.insertAdjacentHTML("beforeend",button("usage-help","איך משתמשים?","book","secondary"));
+  $("#usage-help").onclick=openUsageGuide;
 }
 async function openMyBooks() {
   try { recentBooks = (await api("/recent")).books; } catch { /* Saved links remain usable. */ }
@@ -187,7 +192,7 @@ function renderShelf() {
   const dedication = isDemo ? defaultDedication : book.dedication;
   document.title = name;
   const coverAvatar = book?.hasCover ? '<div class="family-avatar-wrap"><button type="button" class="family-avatar" id="open-family-photo" aria-label="פתיחת תמונת המשפחה בגודל מלא"><img src="'+coverUrl()+'" alt="תמונת המשפחה"></button><span class="hint">לחצו להגדלת התמונה</span><p id="cover-error" class="error" hidden>התמונה לא נטענה. לחצו כדי לנסות לפתוח אותה.</p></div>' : (book ? '<div class="family-avatar-wrap"><button type="button" class="family-avatar empty-family-avatar" id="add-family-photo">'+icon('camera')+'<span>הוספת תמונה משפחתית</span></button></div>' : '');
-  main.innerHTML = '<section class="hero'+(book?' family-cover':'')+'">'+
+  main.innerHTML = (isDemo ? '<section class="dedication" style="margin:1rem 0;padding:1.5rem"><h1>🎁 מתנה מהמטבח של יונינה</h1>'+welcomeGuide+'<h2>איך מתחילים?</h2>'+usageGuide+'<div class="actions">'+button("welcome-create","בואו נפתח את ספר המתכונים שלנו","book","primary")+button("welcome-existing","כבר יש לי ספר משפחתי","book","secondary")+'</div></section>' : '')+'<section class="hero'+(book?' family-cover':'')+'">'+
     '<div class="hero-content"><h1 dir="auto">'+(name === appName ? wordmark : escape(name))+'</h1>'+
     '<div class="kicker">ספר מתכונים משפחתי</div>'+coverAvatar+'</div>'+
     (book ? '' : '<div class="hero-picture"><img src="./hero.webp" alt=""></div>')+
@@ -200,7 +205,9 @@ function renderShelf() {
     '<p id="count"></p></div><label class="search">'+icon("search")+
     '<input type="search" id="query" placeholder="חיפוש לפי מתכון, מרכיב או שם" aria-label="חיפוש מתכונים"></label></div>'+
     '<div id="filters" class="filters" aria-label="סינון לפי סוג מתכון"></div><div id="results"></div></section>';
-  $("#hero-action").onclick = () => openEditor();
+  if ($("#welcome-create")) $("#welcome-create").onclick=()=>openBookForm();
+  if ($("#welcome-existing")) $("#welcome-existing").onclick=()=>openMyBooks();
+  $("#hero-action").onclick = () => isDemo ? openBookForm() : openEditor();
   if (book?.hasCover) {
     const cover = $(".family-avatar img",main);
     const problem = $("#cover-error",main);
@@ -348,7 +355,7 @@ function openBookForm(edit = false) {
       const result = await api("",{method:"POST",data});
       dialog.close();
       changeBook(result.id);
-      toast("הספר נוצר. אפשר לשתף אותו ולהוסיף את המתכון הראשון.");
+      toast("הספר נוצר! לגיבוי Google Drive פתחו הגדרות. להוראות נוספות לחצו איך משתמשים.");
     } else {
       await api("/"+bookId+"/settings",{method:"PATCH",data});
       dialog.close();
